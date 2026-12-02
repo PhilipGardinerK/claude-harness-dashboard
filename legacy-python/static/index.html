@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="dash-token" content="__TOKEN__">
+  <title>Harness Dashboard</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <h1>Harness Dashboard</h1>
+      <span id="state-pill" class="pill pill-muted">loading…</span>
+      <span id="version" class="muted"></span>
+    </div>
+    <div class="top-actions">
+      <span class="readonly" title="The dashboard only reads your harness data. It never writes to ~/.harness.">read-only view</span>
+      <button id="refresh" class="btn btn-ghost" type="button">Refresh</button>
+    </div>
+  </header>
+  <nav class="tabs" role="tablist" aria-label="Sections">
+    <button class="tab" role="tab" data-tab="overview" type="button">Overview</button>
+    <button class="tab" role="tab" data-tab="lessons" type="button">Lessons</button>
+    <button class="tab" role="tab" data-tab="compare" type="button">Test with / without</button>
+    <button class="tab" role="tab" data-tab="activity" type="button">Activity</button>
+    <button class="tab" role="tab" data-tab="skills" type="button">Skills &amp; commands</button>
+  </nav>
+  <div id="banner" class="banner hidden" role="status"></div>
+  <main id="main"></main>
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+  <script src="/app.js"></script>
+</body>
+</html>

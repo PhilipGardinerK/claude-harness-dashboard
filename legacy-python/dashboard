@@ -1,0 +1,3 @@
+#!/bin/sh
+# Start the Harness Dashboard. Everything it needs is Python 3, which macOS already has.
+exec python3 "$(cd "$(dirname "$0")" && pwd)/dashboard.py" "$@"

@@ -1,0 +1,3 @@
+#!/bin/sh
+# Start the Harness Dashboard. Needs Node 20+ and Python 3 (macOS has Python; get Node from nodejs.org).
+exec node "$(cd "$(dirname "$0")" && pwd)/scripts/launch.mjs" "$@"
