@@ -8,6 +8,7 @@ const TABS = [
   { href: "/", label: "Overview" },
   { href: "/lessons", label: "Lessons" },
   { href: "/compare", label: "Test with / without" },
+  { href: "/impact", label: "Lesson impact" },
   { href: "/activity", label: "Activity" },
   { href: "/skills", label: "Skills & commands" },
 ];

@@ -70,7 +70,8 @@ export class RecordStore<T extends Record_, S extends { created: string }> {
     }
   }
 
-  async list(): Promise<S[]> {
+  /** Every full record (saved ones from disk, plus any still in memory), newest first. */
+  async all(): Promise<T[]> {
     const all = new Map<string, T>();
     try {
       for (const name of await fs.readdir(this.dir)) {
@@ -86,7 +87,11 @@ export class RecordStore<T extends Record_, S extends { created: string }> {
       /* no folder yet */
     }
     for (const [id, r] of this.mem) all.set(id, r);
-    return [...all.values()].map(this.summary).sort((a, b) => b.created.localeCompare(a.created));
+    return [...all.values()].sort((a, b) => b.created.localeCompare(a.created));
+  }
+
+  async list(): Promise<S[]> {
+    return (await this.all()).map(this.summary);
   }
 }
 
