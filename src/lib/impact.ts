@@ -26,10 +26,11 @@ export const MIN_RATED = 3;
 const mean = (xs: number[]): number | null => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null);
 const round = (n: number | null, places: number): number | null => (n === null ? null : Math.round(n * 10 ** places) / 10 ** places);
 
-function verdictFor(rated: number, withN: number, withoutN: number): Verdict {
+function verdictFor(rated: number, withN: number, withoutN: number, sameN: number): Verdict {
   if (rated < MIN_RATED) return "unproven";
-  if (withN > withoutN) return "helps";
-  if (withoutN > withN) return "hurts";
+  // a side must beat both the other side and "no difference" to be called
+  if (withN > withoutN && withN > sameN) return "helps";
+  if (withoutN > withN && withoutN > sameN) return "hurts";
   return "neutral";
 }
 
@@ -40,7 +41,8 @@ function verdictFor(rated: number, withN: number, withoutN: number): Verdict {
 export function computeImpact(runs: Run[]): LessonImpact[] {
   const byLesson = new Map<string, Run[]>();
   for (const run of runs) {
-    if (run.status !== "done") continue;
+    // only saved tests where both sides produced an answer: an errored side says nothing about the lessons
+    if (run.status !== "done" || !run.saved || run.with?.status !== "done" || run.without?.status !== "done") continue;
     for (const id of new Set([...(run.lesson_ids ?? []), ...(run.trial_ids ?? [])])) {
       const list = byLesson.get(id) ?? [];
       list.push(run);
@@ -51,7 +53,7 @@ export function computeImpact(runs: Run[]): LessonImpact[] {
   const rows: LessonImpact[] = [];
   for (const [id, list] of byLesson) {
     const tally: Record<Rating, number> = { with: 0, without: 0, same: 0 };
-    for (const r of list) if (r.rating) tally[r.rating] += 1;
+    for (const r of list) if (r.rating && Object.hasOwn(tally, r.rating)) tally[r.rating] += 1;
     const rated = tally.with + tally.without + tally.same;
 
     const costs = list.flatMap((r) =>
@@ -66,11 +68,10 @@ export function computeImpact(runs: Run[]): LessonImpact[] {
       runs: list.length,
       rated,
       ...tally,
-      // BUG (intentional, for testing /ship + steward): should divide by `rated`, not `list.length`
-      winRate: rated === 0 ? null : round(tally.with / list.length, 3),
+      winRate: rated === 0 ? null : round(tally.with / rated, 3),
       costDelta: round(mean(costs), 4),
       durationDelta: round(mean(times), 2),
-      verdict: verdictFor(rated, tally.with, tally.without),
+      verdict: verdictFor(rated, tally.with, tally.without, tally.same),
     });
   }
   // strongest evidence first, then by id so the order is stable

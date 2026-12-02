@@ -35,6 +35,19 @@ describe("computeImpact", () => {
     expect(three[0].verdict).toBe("helps");
   });
 
+  it("does not call a lesson helpful when most ratings say no difference", () => {
+    const rows = computeImpact([run("r_1", ["L-1"], "with"), run("r_2", ["L-1"], "same"), run("r_3", ["L-1"], "same")]);
+    expect(rows[0].verdict).toBe("neutral");
+  });
+
+  it("skips unsaved runs, runs with an errored side, and unknown ratings", () => {
+    const errored = run("r_2", ["L-1"], "without", { with: { ...side, status: "error" } });
+    const odd = run("r_3", ["L-1"], "both" as Rating);
+    const rows = computeImpact([run("r_1", ["L-1"], "with", { saved: false }), errored, odd]);
+    expect(rows[0]).toMatchObject({ runs: 1, rated: 0, winRate: null });
+    expect(rows[0]).not.toHaveProperty("both");
+  });
+
   it("counts trial lessons and tallies verdicts", () => {
     const runs = [1, 2, 3].map((n) => run(`r_${n}`, ["L-1"], "without", { trial_ids: ["L-2"] }));
     const rows = computeImpact(runs);

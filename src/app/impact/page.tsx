@@ -63,7 +63,7 @@ export default async function ImpactPage() {
                     <TableCell>{r.runs}</TableCell>
                     <TableCell>{r.rated}</TableCell>
                     <TableCell>{pct(r.winRate)}</TableCell>
-                    <TableCell>{signed(r.costDelta, "", 4)}</TableCell>
+                    <TableCell>{signed(r.costDelta, " USD", 4)}</TableCell>
                     <TableCell>{signed(r.durationDelta, "s", 1)}</TableCell>
                     <TableCell>
                       <Badge variant={VARIANT[r.verdict]}>{LABEL[r.verdict]}</Badge>
